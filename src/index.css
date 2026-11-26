@@ -1,0 +1,40 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #0b5d46;
+  --color-brand-dark: #074231;
+  --color-brand-light: #10b981;
+  --color-brand-mint: #6ee7b7;
+  --color-gold: #d4af37;
+}
+
+@layer base {
+  body {
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    background-color: #ffffff;
+    color: #1e293b;
+  }
+
+  h1, h2, .font-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+}
+
+/* Dotted world map subtle background for Hero */
+.hero-dots-bg {
+  background-color: #ffffff;
+  background-image: radial-gradient(rgba(11, 93, 70, 0.14) 1.5px, transparent 1.5px);
+  background-size: 16px 16px;
+}
+
+/* Native <dialog> scroll containment (modern-web-guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(7, 66, 49, 0.55);
+  backdrop-filter: blur(4px);
+}
