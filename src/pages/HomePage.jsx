@@ -190,6 +190,18 @@ export function HomePage({ onOpenBooking }) {
         </div>
       </section>
 
+      {/* EDITORIAL STATEMENT STRIP (Inspired by Kaleo Luxury Editorial) */}
+      <section className="bg-[#f7f5f0] py-14 border-b border-[#0b5d46]/10">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center">
+          <span className="inline-block text-[11px] font-bold uppercase tracking-[0.22em] text-[#0b5d46]/70 mb-3">
+            ✦ MyRich Philosophy ✦
+          </span>
+          <p className="font-display text-2xl sm:text-3xl text-[#0b5d46] leading-snug">
+            {t.sections.aboutDesc}
+          </p>
+        </div>
+      </section>
+
       {/* WHY US — Minimalist Numbered Editorial Philosophy */}
       <section className="py-20 bg-white border-b border-slate-100">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
@@ -231,7 +243,7 @@ export function HomePage({ onOpenBooking }) {
       </section>
 
       {/* DESTINATIONS — Asymmetric Bento Grid */}
-      <section className="py-20 bg-[#f8faf9]">
+      <section className="py-20 bg-[#f7f5f0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
             <div>
@@ -367,7 +379,7 @@ export function HomePage({ onOpenBooking }) {
 
       {/* HOTELS */}
       {hotels.length > 0 && (
-        <section className="py-20 bg-[#f8faf9] border-t border-slate-100">
+        <section className="py-20 bg-[#f7f5f0] border-t border-[#0b5d46]/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <span className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">
@@ -509,7 +521,7 @@ export function HomePage({ onOpenBooking }) {
 
       {/* GALLERY PREVIEW & PARTNERS */}
       {(gallery.length > 0 || partners.length > 0) && (
-        <section className="py-16 bg-[#f8faf9] border-t border-slate-100">
+        <section className="py-16 bg-[#f7f5f0] border-t border-[#0b5d46]/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 space-y-16">
             {gallery.length > 0 && (
               <div>

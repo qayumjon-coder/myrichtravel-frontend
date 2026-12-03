@@ -7,6 +7,26 @@ export function Footer() {
 
   return (
     <footer className="bg-[#074231] text-emerald-50 border-t border-[#0b5d46]">
+      {/* Pre-Footer Luxury CTA Strip */}
+      <div className="bg-[#0b5d46] border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
+          <div>
+            <span className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#d4af37]">
+              MyRich Travel Concierge
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl font-bold text-white mt-1">
+              {t.hero.title}
+            </h2>
+          </div>
+          <Link
+            to="/contact"
+            className="px-7 py-3.5 rounded-full bg-white text-[#0b5d46] font-semibold text-sm hover:bg-[#f7f5f0] transition-colors shadow-lg shrink-0"
+          >
+            {t.nav.contact} →
+          </Link>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 md:grid-cols-3 gap-10">
         {/* Brand */}
         <div>

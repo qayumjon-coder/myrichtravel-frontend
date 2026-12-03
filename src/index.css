@@ -6,6 +6,7 @@
   --color-brand-light: #10b981;
   --color-brand-mint: #6ee7b7;
   --color-gold: #d4af37;
+  --color-ivory: #f7f5f0;
 }
 
 @layer base {
@@ -17,6 +18,7 @@
 
   h1, h2, .font-display {
     font-family: "Playfair Display", Georgia, serif;
+    letter-spacing: -0.02em;
   }
 }
 

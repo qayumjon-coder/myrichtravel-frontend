@@ -72,7 +72,7 @@ export function ToursPage({ forceUzTour = false, onOpenBooking }) {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
         {/* Filter Bar */}
         {!forceUzTour && (
-          <div className="bg-[#f8faf9] p-3 rounded-2xl border border-slate-200/80 flex flex-wrap items-center justify-between gap-4 mb-10">
+          <div className="bg-[#f7f5f0] p-3 rounded-2xl border border-[#0b5d46]/10 flex flex-wrap items-center justify-between gap-4 mb-10">
             <div className="inline-flex bg-white p-1 rounded-xl border border-slate-200/80 shadow-xs">
               {[
                 { id: "all", label: t.tours.all },
