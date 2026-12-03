@@ -30,6 +30,7 @@ export const api = {
     if (params.page) query.set("page", params.page);
     if (params.limit) query.set("limit", params.limit);
     if (params.destinationId) query.set("destinationId", params.destinationId);
+    if (params.search) query.set("search", params.search);
     if (params.isUzTour !== undefined && params.isUzTour !== null) {
       query.set("isUzTour", String(params.isUzTour));
     }

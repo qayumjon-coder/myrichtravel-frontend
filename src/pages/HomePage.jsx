@@ -18,6 +18,7 @@ import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
 import { SafeImage } from "../components/SafeImage";
 import { TourCard } from "../components/TourCard";
+import { CustomSelect } from "../components/CustomSelect";
 
 export function HomePage({ onOpenBooking }) {
   const { t, getLoc } = useLanguage();
@@ -34,6 +35,7 @@ export function HomePage({ onOpenBooking }) {
   // Quick Trip Finder state
   const [searchDestId, setSearchDestId] = useState("");
   const [searchType, setSearchType] = useState("foreign");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     Promise.allSettled([
@@ -57,13 +59,16 @@ export function HomePage({ onOpenBooking }) {
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set("search", searchQuery.trim());
     if (searchType === "domestic") {
-      navigate("/uztours");
-    } else if (searchDestId) {
-      navigate(`/tours?destinationId=${searchDestId}`);
-    } else {
-      navigate("/tours");
+      const qs = params.toString();
+      navigate(`/uztours${qs ? `?${qs}` : ""}`);
+      return;
     }
+    if (searchDestId) params.set("destinationId", searchDestId);
+    const qs = params.toString();
+    navigate(`/tours${qs ? `?${qs}` : ""}`);
   };
 
   const whyIcons = [ShieldCheck, Headphones, FileCheck2, Building2];
@@ -93,42 +98,49 @@ export function HomePage({ onOpenBooking }) {
                 {t.hero.subtitle}
               </p>
 
-              {/* Floating Pill Trip Finder */}
+              {/* Floating Pill Trip Finder with Custom Dropdowns & Search Input */}
               <form
                 onSubmit={handleHeroSearch}
-                className="bg-white p-2 rounded-2xl sm:rounded-full shadow-xl shadow-emerald-950/8 border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 max-w-2xl"
+                className="bg-white p-2 rounded-2xl lg:rounded-full shadow-xl shadow-emerald-950/10 border border-slate-200/90 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 max-w-2xl"
               >
-                <div className="px-3.5 py-2 flex items-center gap-2 sm:border-r border-slate-200 shrink-0">
-                  <Compass className="h-4 w-4 text-[#0b5d46] shrink-0" />
-                  <select
+                <div className="px-3 py-1.5 sm:border-r border-slate-200 shrink-0 min-w-[155px]">
+                  <CustomSelect
                     value={searchType}
-                    onChange={(e) => setSearchType(e.target.value)}
-                    aria-label={t.hero.searchType}
-                    className="bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer pr-1"
-                  >
-                    <option value="foreign">{t.tours.foreign}</option>
-                    <option value="domestic">{t.tours.domestic}</option>
-                  </select>
+                    onChange={setSearchType}
+                    icon={Compass}
+                    ariaLabel={t.hero.searchType}
+                    options={[
+                      { value: "foreign", label: t.tours.foreign },
+                      { value: "domestic", label: t.tours.domestic },
+                    ]}
+                  />
                 </div>
 
-                {searchType === "foreign" && (
-                  <div className="flex-1 min-w-0 px-3.5 py-2 flex items-center gap-2">
-                    <MapPin className="h-4 w-4 text-[#0b5d46] shrink-0" />
-                    <select
+                {searchType === "foreign" ? (
+                  <div className="px-3 py-1.5 sm:border-r border-slate-200 shrink-0 min-w-[165px]">
+                    <CustomSelect
                       value={searchDestId}
-                      onChange={(e) => setSearchDestId(e.target.value)}
-                      aria-label={t.hero.searchDest}
-                      className="w-full min-w-0 bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer"
-                    >
-                      <option value="">{t.hero.searchAllDest}</option>
-                      {destinations.map((d) => (
-                        <option key={d.id} value={d.id}>
-                          {getLoc(d, "name")}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={setSearchDestId}
+                      icon={MapPin}
+                      placeholder={t.hero.searchAllDest}
+                      ariaLabel={t.hero.searchDest}
+                      options={[
+                        { value: "", label: t.hero.searchAllDest },
+                        ...destinations.map((d) => ({ value: d.id, label: getLoc(d, "name") })),
+                      ]}
+                    />
                   </div>
-                )}
+                ) : null}
+
+                <div className="flex-1 min-w-0 px-3 py-1.5 flex items-center gap-2">
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.hero.searchPlaceholder}
+                    className="w-full min-w-0 bg-transparent text-sm font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+                  />
+                </div>
 
                 <button
                   type="submit"
@@ -376,6 +388,35 @@ export function HomePage({ onOpenBooking }) {
           </div>
         </section>
       )}
+
+      {/* MID-PAGE CUSTOM ITINERARY CTA SECTION */}
+      <section className="py-16 bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="relative rounded-3xl bg-gradient-to-r from-[#074231] via-[#0b5d46] to-[#10b981] p-8 sm:p-12 text-white overflow-hidden shadow-2xl shadow-emerald-950/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div className="pointer-events-none absolute -right-12 -top-12 h-64 w-64 rounded-full bg-white/10 blur-2xl" />
+            <div className="max-w-2xl relative z-10">
+              <span className="inline-block px-3 py-1 rounded-full bg-white/15 text-[#d4af37] text-[11px] font-bold uppercase tracking-widest mb-3">
+                {t.hero.ctaBadge}
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl font-bold text-white leading-tight">
+                {t.hero.ctaTitle}
+              </h2>
+              <p className="mt-3 text-emerald-50/90 text-sm sm:text-base">
+                {t.hero.ctaSubtitle}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 relative z-10 shrink-0">
+              <button
+                type="button"
+                onClick={() => onOpenBooking()}
+                className="px-7 py-3.5 rounded-full bg-white text-[#0b5d46] font-semibold text-sm hover:bg-[#f7f5f0] shadow-lg transition-all cursor-pointer"
+              >
+                {t.hero.ctaButton}
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* HOTELS */}
       {hotels.length > 0 && (

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { X, CheckCircle2, CalendarCheck } from "lucide-react";
+import { X, CheckCircle2, CalendarCheck, MapPin } from "lucide-react";
 import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
+import { CustomSelect } from "./CustomSelect";
 
 export function BookingModal({ isOpen, onClose, initialTourId = "" }) {
   const dialogRef = useRef(null);
@@ -74,6 +75,10 @@ export function BookingModal({ isOpen, onClose, initialTourId = "" }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError("");
+    if (!tourId) {
+      setError(t.booking.selectTour);
+      return;
+    }
     setLoading(true);
     try {
       await api.createBooking({
@@ -174,19 +179,18 @@ export function BookingModal({ isOpen, onClose, initialTourId = "" }) {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 {t.booking.selectTour}
               </label>
-              <select
-                required
-                value={tourId}
-                onChange={(e) => setTourId(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 text-sm"
-              >
-                <option value="">-- {t.booking.selectTour} --</option>
-                {tours.map((tour) => (
-                  <option key={tour.id} value={tour.id}>
-                    {getLoc(tour, "name")} {tour.price ? `(${tour.price})` : ""}
-                  </option>
-                ))}
-              </select>
+              <div className="px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white focus-within:ring-2 focus-within:ring-[#0b5d46]/30">
+                <CustomSelect
+                  value={tourId}
+                  onChange={setTourId}
+                  icon={MapPin}
+                  placeholder={`-- ${t.booking.selectTour} --`}
+                  options={tours.map((tour) => ({
+                    value: tour.id,
+                    label: `${getLoc(tour, "name")}${tour.price ? ` (${tour.price})` : ""}`,
+                  }))}
+                />
+              </div>
             </div>
 
             <div>
