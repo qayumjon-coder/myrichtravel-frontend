@@ -96,15 +96,15 @@ export function HomePage({ onOpenBooking }) {
               {/* Floating Pill Trip Finder */}
               <form
                 onSubmit={handleHeroSearch}
-                className="bg-white p-2.5 rounded-2xl sm:rounded-full shadow-xl shadow-emerald-950/8 border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2 max-w-2xl"
+                className="bg-white p-2 rounded-2xl sm:rounded-full shadow-xl shadow-emerald-950/8 border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 max-w-2xl"
               >
-                <div className="flex-1 px-4 py-2 flex items-center gap-2.5 sm:border-r border-slate-200">
+                <div className="px-3.5 py-2 flex items-center gap-2 sm:border-r border-slate-200 shrink-0">
                   <Compass className="h-4 w-4 text-[#0b5d46] shrink-0" />
                   <select
                     value={searchType}
                     onChange={(e) => setSearchType(e.target.value)}
                     aria-label={t.hero.searchType}
-                    className="w-full bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer"
+                    className="bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer pr-1"
                   >
                     <option value="foreign">{t.tours.foreign}</option>
                     <option value="domestic">{t.tours.domestic}</option>
@@ -112,13 +112,13 @@ export function HomePage({ onOpenBooking }) {
                 </div>
 
                 {searchType === "foreign" && (
-                  <div className="flex-1 px-4 py-2 flex items-center gap-2.5">
+                  <div className="flex-1 min-w-0 px-3.5 py-2 flex items-center gap-2">
                     <MapPin className="h-4 w-4 text-[#0b5d46] shrink-0" />
                     <select
                       value={searchDestId}
                       onChange={(e) => setSearchDestId(e.target.value)}
                       aria-label={t.hero.searchDest}
-                      className="w-full bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer"
+                      className="w-full min-w-0 bg-transparent text-sm font-medium text-slate-800 focus:outline-none cursor-pointer"
                     >
                       <option value="">{t.hero.searchAllDest}</option>
                       {destinations.map((d) => (
@@ -132,7 +132,7 @@ export function HomePage({ onOpenBooking }) {
 
                 <button
                   type="submit"
-                  className="px-6 py-3 rounded-xl sm:rounded-full bg-[#0b5d46] hover:bg-[#074231] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer shrink-0"
+                  className="px-5 py-3 rounded-xl sm:rounded-full bg-[#0b5d46] hover:bg-[#074231] text-white font-semibold text-sm inline-flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer shrink-0"
                 >
                   <Search className="h-4 w-4" />
                   <span>{t.hero.searchBtn}</span>

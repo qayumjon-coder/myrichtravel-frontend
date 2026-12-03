@@ -26,13 +26,17 @@ export function Navbar({ onOpenBooking }) {
     return () => clearInterval(timer);
   }, []);
 
-  const localeMap = { uz: "uz-UZ", ru: "ru-RU", en: "en-US" };
-  const dateStr = now.toLocaleDateString(localeMap[lang] || "uz-UZ", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-    year: "numeric",
-  });
+  const uzMonths = ["Yanvar", "Fevral", "Mart", "Aprel", "May", "Iyun", "Iyul", "Avgust", "Sentabr", "Oktabr", "Noyabr", "Dekabr"];
+  const uzDays = ["Yakshanba", "Dushanba", "Seshanba", "Chorshanba", "Payshanba", "Juma", "Shanba"];
+  const dateStr =
+    lang === "uz"
+      ? `${uzDays[now.getDay()]}, ${now.getDate()}-${uzMonths[now.getMonth()]} ${now.getFullYear()}`
+      : now.toLocaleDateString(lang === "ru" ? "ru-RU" : "en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+        });
   const timeStr = now.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
@@ -183,22 +187,20 @@ export function Navbar({ onOpenBooking }) {
             </NavLink>
           </nav>
 
-          {/* Language Flags & Booking Button */}
-          <div className="hidden lg:flex items-center gap-4">
-            <div className="flex items-center gap-1.5">
+          {/* Language Switcher & Booking Button */}
+          <div className="hidden lg:flex items-center gap-3">
+            <div className="inline-flex items-center bg-slate-100 rounded-full p-1 border border-slate-200/80">
               {flags.map((f) => (
                 <button
                   key={f.code}
                   type="button"
                   onClick={() => changeLang(f.code)}
-                  title={f.label}
-                  className={`px-2 py-1 rounded text-xs font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                     lang === f.code
-                      ? "bg-emerald-50 text-[#0b5d46] ring-1 ring-[#0b5d46]/30"
-                      : "text-slate-500 hover:bg-slate-100"
+                      ? "bg-white text-[#0b5d46] shadow-xs"
+                      : "text-slate-500 hover:text-[#0b5d46]"
                   }`}
                 >
-                  <span className="mr-1">{f.flag}</span>
                   {f.label}
                 </button>
               ))}
