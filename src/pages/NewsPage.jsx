@@ -1,13 +1,21 @@
-import { useEffect, useState } from "react";
-import { Play, ArrowUpRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Play, ArrowUpRight, X } from "lucide-react";
 import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
 import { SafeImage } from "../components/SafeImage";
+
+function getYouTubeEmbedUrl(url) {
+  if (!url) return null;
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{11})/i);
+  return match ? `https://www.youtube.com/embed/${match[1]}?autoplay=1` : null;
+}
 
 export function NewsPage() {
   const { t, getLoc } = useLanguage();
   const [news, setNews] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [activeVideo, setActiveVideo] = useState(null);
+  const dialogRef = useRef(null);
 
   useEffect(() => {
     api
@@ -16,6 +24,22 @@ export function NewsPage() {
       .catch(() => setNews([]))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (activeVideo && !dialog.open) dialog.showModal();
+    else if (!activeVideo && dialog.open) dialog.close();
+  }, [activeVideo]);
+
+  const handleWatch = (item) => {
+    const embed = getYouTubeEmbedUrl(item.videoUrl);
+    if (embed) {
+      setActiveVideo({ title: getLoc(item, "title"), embedUrl: embed });
+    } else if (item.videoUrl) {
+      window.open(item.videoUrl, "_blank", "noreferrer");
+    }
+  };
 
   return (
     <div className="bg-white min-h-[70vh]">
@@ -39,7 +63,7 @@ export function NewsPage() {
             ))}
           </div>
         ) : news.length === 0 ? (
-          <div className="py-20 text-center text-slate-500 bg-[#f8faf9] rounded-3xl border border-slate-200">
+          <div className="py-20 text-center text-slate-500 bg-[#f7f5f0] rounded-3xl border border-slate-200">
             {t.news.empty}
           </div>
         ) : (
@@ -59,17 +83,16 @@ export function NewsPage() {
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     {item.videoUrl && (
-                      <a
-                        href={item.videoUrl}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => handleWatch(item)}
                         aria-label={t.news.watchVideo}
-                        className="absolute inset-0 flex items-center justify-center bg-[#074231]/30 hover:bg-[#074231]/45 transition-colors"
+                        className="absolute inset-0 flex items-center justify-center bg-[#074231]/30 hover:bg-[#074231]/45 transition-colors cursor-pointer"
                       >
                         <span className="h-14 w-14 rounded-full bg-white text-[#0b5d46] flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
                           <Play className="h-6 w-6 fill-current ml-0.5" />
                         </span>
-                      </a>
+                      </button>
                     )}
                   </div>
 
@@ -78,15 +101,14 @@ export function NewsPage() {
                       {title}
                     </h2>
                     {item.videoUrl && (
-                      <a
-                        href={item.videoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0b5d46] hover:text-[#074231]"
+                      <button
+                        type="button"
+                        onClick={() => handleWatch(item)}
+                        className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[#0b5d46] hover:text-[#074231] cursor-pointer self-start"
                       >
                         {t.news.watchVideo}
                         <ArrowUpRight className="h-4 w-4" />
-                      </a>
+                      </button>
                     )}
                   </div>
                 </article>
@@ -95,6 +117,40 @@ export function NewsPage() {
           </div>
         )}
       </div>
+
+      {/* Video Player Modal */}
+      <dialog
+        ref={dialogRef}
+        closedby="any"
+        onClose={() => setActiveVideo(null)}
+        aria-label={activeVideo?.title || "Video"}
+        className="m-auto max-w-3xl w-full bg-transparent p-2 border-0"
+      >
+        <div className="bg-slate-950 rounded-3xl overflow-hidden shadow-2xl border border-white/10">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 text-white">
+            <h1 className="font-semibold text-sm truncate pr-4">{activeVideo?.title}</h1>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => setActiveVideo(null)}
+              className="p-1.5 rounded-full bg-white/10 hover:bg-white hover:text-[#0b5d46] cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          {activeVideo?.embedUrl && (
+            <div className="aspect-video w-full">
+              <iframe
+                src={activeVideo.embedUrl}
+                title={activeVideo.title}
+                className="w-full h-full"
+                allow="autoplay; encrypted-media"
+                allowFullScreen
+              />
+            </div>
+          )}
+        </div>
+      </dialog>
     </div>
   );
 }

@@ -31,6 +31,13 @@ export const api = {
     if (params.limit) query.set("limit", params.limit);
     if (params.destinationId) query.set("destinationId", params.destinationId);
     if (params.search) query.set("search", params.search);
+    if (params.sort) query.set("sort", params.sort);
+    if (params.isFeatured !== undefined && params.isFeatured !== null) {
+      query.set("isFeatured", String(params.isFeatured));
+    }
+    if (params.hasTicket !== undefined && params.hasTicket !== null) {
+      query.set("hasTicket", String(params.hasTicket));
+    }
     if (params.isUzTour !== undefined && params.isUzTour !== null) {
       query.set("isUzTour", String(params.isUzTour));
     }
@@ -46,6 +53,7 @@ export const api = {
   getTestimonials: () => request("/testimonials?all=true"),
   getNews: (page = 1, limit = 12) => request(`/news?page=${page}&limit=${limit}`),
   getGallery: (all = true) => request(`/gallery?all=${all}`),
+  getSettings: () => request("/settings"),
 
   createBooking: (payload) =>
     request("/booking", {

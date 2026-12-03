@@ -1,10 +1,26 @@
 import { useState } from "react";
-import { MapPin, Phone, Mail, CheckCircle2, Briefcase, Upload, Send, Camera } from "lucide-react";
+import { MapPin, Phone, Mail, CheckCircle2, Briefcase, Upload, Send, Camera, ChevronDown } from "lucide-react";
 import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
 
+const faqs = [
+  {
+    q: "Viza olishda yordam berasizlarmi?",
+    a: "Ha, MyRich Travel jamoasi Dubay, Turkiya, Gruziya kabi vizasiz yo'nalishlardan tashqari, Shengen, Misr, Malayziya va boshqa davlatlar uchun hujjatlarni tayyorlash va elchixona jarayonlarida to'liq ko'maklashadi.",
+  },
+  {
+    q: "To'lovni bo'lib to'lash yoki karta orqali amalga oshirish mumkinmi?",
+    a: "Ha, to'lovlarni naqd, bank kartalari (Uzcard, Humo, Visa/Mastercard) hamda bank o'tkazmasi orqali qabul qilamiz.",
+  },
+  {
+    q: "Oila yoki guruh bo'lib sayohat qilsak chegirmalar bormi?",
+    a: "Albatta! 4 kishidan ortiq oilaviy yoki korporativ guruhlar uchun maxsus chegirmalar va individual transfer xizmatlari taqdim etiladi.",
+  },
+];
+
 export function ContactPage() {
   const { t } = useLanguage();
+  const [openFaq, setOpenFaq] = useState(0);
 
   const [cForm, setCForm] = useState({ fullName: "", email: "", phone: "", message: "" });
   const [cLoading, setCLoading] = useState(false);
@@ -155,7 +171,7 @@ export function ContactPage() {
             </div>
           </div>
 
-          <div className="lg:col-span-7 bg-[#f8faf9] rounded-3xl border border-slate-200/80 p-8 sm:p-10">
+          <div className="lg:col-span-7 bg-[#f7f5f0] rounded-3xl border border-[#0b5d46]/10 p-8 sm:p-10">
             <h2 className="font-display text-2xl font-bold text-[#0b5d46] mb-6">
               {t.contact.formTitle}
             </h2>
@@ -224,6 +240,54 @@ export function ContactPage() {
           </div>
         </div>
 
+        {/* FAQ + Map Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div className="lg:col-span-6 space-y-4">
+            <h2 className="font-display text-2xl font-bold text-[#0b5d46]">
+              Ko'p beriladigan savollar (FAQ)
+            </h2>
+            <div className="space-y-3">
+              {faqs.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div
+                    key={idx}
+                    className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? -1 : idx)}
+                      aria-expanded={isOpen}
+                      className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-bold text-slate-900 text-sm cursor-pointer hover:bg-[#f7f5f0]"
+                    >
+                      <span>{item.q}</span>
+                      <ChevronDown
+                        className={`h-4 w-4 text-slate-400 shrink-0 transition-transform ${
+                          isOpen ? "rotate-180 text-[#0b5d46]" : ""
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed border-t border-slate-100 pt-2">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 h-80 rounded-3xl overflow-hidden border border-slate-200 shadow-sm">
+            <iframe
+              title="MyRich Travel Urgench Office"
+              src="https://www.google.com/maps?q=Urgench,Uzbekistan&output=embed"
+              className="w-full h-full border-0"
+              loading="lazy"
+            />
+          </div>
+        </div>
+
         {/* Vacancy Section */}
         <div className="bg-white rounded-3xl border border-slate-200/90 p-8 sm:p-10 shadow-sm">
           <div className="flex items-center gap-3.5 mb-2">
@@ -256,7 +320,7 @@ export function ContactPage() {
                 placeholder={t.contact.fullName}
                 value={vForm.fullName}
                 onChange={(e) => setVForm({ ...vForm, fullName: e.target.value })}
-                className="px-4 py-3.5 rounded-xl bg-[#f8faf9] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
+                className="px-4 py-3.5 rounded-xl bg-[#f7f5f0] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
               />
               <input
                 type="text"
@@ -264,7 +328,7 @@ export function ContactPage() {
                 placeholder={t.contact.specialization}
                 value={vForm.specialization}
                 onChange={(e) => setVForm({ ...vForm, specialization: e.target.value })}
-                className="px-4 py-3.5 rounded-xl bg-[#f8faf9] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
+                className="px-4 py-3.5 rounded-xl bg-[#f7f5f0] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
               />
               <input
                 type="tel"
@@ -272,23 +336,23 @@ export function ContactPage() {
                 placeholder={t.contact.phone}
                 value={vForm.phone}
                 onChange={(e) => setVForm({ ...vForm, phone: e.target.value })}
-                className="px-4 py-3.5 rounded-xl bg-[#f8faf9] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
+                className="px-4 py-3.5 rounded-xl bg-[#f7f5f0] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
               />
               <input
                 type="tel"
                 placeholder={t.contact.additionalPhone}
                 value={vForm.additionalPhone}
                 onChange={(e) => setVForm({ ...vForm, additionalPhone: e.target.value })}
-                className="px-4 py-3.5 rounded-xl bg-[#f8faf9] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
+                className="px-4 py-3.5 rounded-xl bg-[#f7f5f0] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
               />
               <input
                 type="url"
                 placeholder={t.contact.telegramLink}
                 value={vForm.telegramLink}
                 onChange={(e) => setVForm({ ...vForm, telegramLink: e.target.value })}
-                className="px-4 py-3.5 rounded-xl bg-[#f8faf9] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
+                className="px-4 py-3.5 rounded-xl bg-[#f7f5f0] border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0b5d46]/30"
               />
-              <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#f8faf9] border border-dashed border-[#0b5d46]/40 text-sm text-slate-600 cursor-pointer hover:bg-emerald-50/40 transition-colors">
+              <label className="flex items-center gap-3 px-4 py-3 rounded-xl bg-[#f7f5f0] border border-dashed border-[#0b5d46]/40 text-sm text-slate-600 cursor-pointer hover:bg-emerald-50/40 transition-colors">
                 <Upload className="h-4 w-4 text-[#0b5d46] shrink-0" />
                 <span className="truncate">
                   {resumeFile ? resumeFile.name : t.contact.resumeFile}

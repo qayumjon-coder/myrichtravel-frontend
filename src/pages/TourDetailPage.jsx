@@ -9,25 +9,39 @@ import {
   MapPin,
   ShieldCheck,
   CheckCircle2,
+  XCircle,
+  ChevronDown,
 } from "lucide-react";
 import { api } from "../api/client";
 import { useLanguage } from "../context/LanguageContext";
 import { SafeImage } from "../components/SafeImage";
+import { TourCard } from "../components/TourCard";
 
 export function TourDetailPage({ onOpenBooking }) {
   const { id } = useParams();
-  const { t, getLoc } = useLanguage();
+  const { lang, t, getLoc } = useLanguage();
   const [tour, setTour] = useState(null);
+  const [relatedTours, setRelatedTours] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeImage, setActiveImage] = useState("");
+  const [openDay, setOpenDay] = useState(1);
 
   useEffect(() => {
     setLoading(true);
     api
       .getTourById(id)
       .then((res) => {
-        setTour(res.tour);
-        setActiveImage(res.tour?.mainImage || res.tour?.images?.[0] || "");
+        const fetched = res.tour;
+        setTour(fetched);
+        setActiveImage(fetched?.mainImage || fetched?.images?.[0] || "");
+        if (fetched) {
+          api
+            .getTours({ isUzTour: fetched.isUzTour, limit: 4 })
+            .then((rel) => {
+              setRelatedTours((rel.tours || []).filter((x) => x.id !== fetched.id).slice(0, 3));
+            })
+            .catch(() => {});
+        }
       })
       .catch(() => setTour(null))
       .finally(() => setLoading(false));
@@ -54,12 +68,13 @@ export function TourDetailPage({ onOpenBooking }) {
 
   const title = getLoc(tour, "name");
   const description = getLoc(tour, "description");
+  const included = tour[lang]?.included || tour.uz?.included || [];
+  const excluded = tour[lang]?.excluded || tour.uz?.excluded || [];
   const allImages = tour.images?.length ? tour.images : tour.mainImage ? [tour.mainImage] : [];
 
   return (
     <div className="bg-white pb-20">
-      {/* Top Breadcrumb Bar */}
-      <div className="bg-[#f8faf9] border-b border-slate-100 py-5">
+      <div className="bg-[#f7f5f0] border-b border-[#0b5d46]/10 py-5">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between">
           <Link
             to={tour.isUzTour ? "/uztours" : "/tours"}
@@ -69,7 +84,7 @@ export function TourDetailPage({ onOpenBooking }) {
             {tour.isUzTour ? t.nav.uztours : t.nav.tours}
           </Link>
           {tour.destination && (
-            <span className="px-3.5 py-1 rounded-full bg-emerald-50 border border-[#0b5d46]/15 text-[#0b5d46] text-xs font-bold">
+            <span className="px-3.5 py-1 rounded-full bg-white border border-[#0b5d46]/15 text-[#0b5d46] text-xs font-bold">
               {getLoc(tour.destination, "name")}
             </span>
           )}
@@ -78,7 +93,7 @@ export function TourDetailPage({ onOpenBooking }) {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          {/* Left: Gallery + Description */}
+          {/* Left: Gallery, Description, Included/Excluded, Itinerary */}
           <div className="lg:col-span-7 space-y-8">
             <div className="space-y-3">
               <div className="h-80 sm:h-[460px] rounded-3xl overflow-hidden border border-slate-200/80 shadow-lg bg-slate-100">
@@ -109,7 +124,8 @@ export function TourDetailPage({ onOpenBooking }) {
               )}
             </div>
 
-            <div className="p-7 sm:p-8 rounded-3xl bg-[#f8faf9] border border-slate-200/70">
+            {/* Overview */}
+            <div className="p-7 sm:p-8 rounded-3xl bg-[#f7f5f0] border border-[#0b5d46]/10">
               <span className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">
                 Overview
               </span>
@@ -120,6 +136,91 @@ export function TourDetailPage({ onOpenBooking }) {
                 {description}
               </p>
             </div>
+
+            {/* Included / Excluded */}
+            {(included.length > 0 || excluded.length > 0) && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                {included.length > 0 && (
+                  <div className="p-6 rounded-3xl bg-emerald-50/50 border border-[#0b5d46]/15">
+                    <h2 className="font-bold text-[#0b5d46] text-base mb-4">
+                      Narx ichiga kiradi
+                    </h2>
+                    <ul className="space-y-2.5 text-sm text-slate-700">
+                      {included.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-[#10b981] shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {excluded.length > 0 && (
+                  <div className="p-6 rounded-3xl bg-slate-50 border border-slate-200">
+                    <h2 className="font-bold text-slate-800 text-base mb-4">
+                      Narxga kirmaydi
+                    </h2>
+                    <ul className="space-y-2.5 text-sm text-slate-600">
+                      {excluded.map((item, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <XCircle className="h-4 w-4 text-slate-400 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Day-by-day Itinerary Accordion */}
+            {tour.itineraries && tour.itineraries.length > 0 && (
+              <div className="space-y-4">
+                <h2 className="font-display text-2xl font-bold text-[#0b5d46]">
+                  Sayohat dasturi (Kunma-kun)
+                </h2>
+                <div className="space-y-3">
+                  {tour.itineraries.map((day) => {
+                    const isOpen = openDay === day.dayNumber;
+                    const dayTitle = day[lang]?.title || day.uz?.title;
+                    const dayDesc = day[lang]?.description || day.uz?.description;
+                    return (
+                      <div
+                        key={day.id}
+                        className="rounded-2xl border border-slate-200 bg-white overflow-hidden"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setOpenDay(isOpen ? null : day.dayNumber)}
+                          aria-expanded={isOpen}
+                          className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer hover:bg-[#f7f5f0] transition-colors"
+                        >
+                          <div className="flex items-center gap-3">
+                            <span className="px-3 py-1 rounded-full bg-[#0b5d46] text-white text-xs font-bold shrink-0">
+                              {day.dayNumber}-kun
+                            </span>
+                            <span className="font-bold text-slate-900 text-sm sm:text-base">
+                              {dayTitle}
+                            </span>
+                          </div>
+                          <ChevronDown
+                            className={`h-4 w-4 text-slate-400 transition-transform ${
+                              isOpen ? "rotate-180 text-[#0b5d46]" : ""
+                            }`}
+                          />
+                        </button>
+                        {isOpen && dayDesc && (
+                          <div className="px-5 pb-4 pt-1 text-sm text-slate-600 leading-relaxed border-t border-slate-100">
+                            {dayDesc}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Right: Sticky Booking Card */}
@@ -129,15 +230,22 @@ export function TourDetailPage({ onOpenBooking }) {
                 <span className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                   MyRich Package
                 </span>
-                {tour.price ? (
-                  <div className="mt-1 font-display text-3xl font-bold text-[#0b5d46]">
-                    {tour.price}
-                  </div>
-                ) : (
-                  <div className="mt-1 font-display text-2xl font-bold text-[#0b5d46]">
-                    {title}
-                  </div>
-                )}
+                <div className="mt-1 flex items-baseline gap-3">
+                  {tour.price ? (
+                    <div className="font-display text-3xl font-bold text-[#0b5d46]">
+                      {tour.price}
+                    </div>
+                  ) : (
+                    <div className="font-display text-2xl font-bold text-[#0b5d46]">
+                      {title}
+                    </div>
+                  )}
+                  {tour.oldPrice && (
+                    <span className="text-base line-through text-slate-400">
+                      {tour.oldPrice}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="space-y-3.5 pt-5 border-t border-slate-100 text-sm">
@@ -221,6 +329,20 @@ export function TourDetailPage({ onOpenBooking }) {
             </div>
           </div>
         </div>
+
+        {/* Related Tours */}
+        {relatedTours.length > 0 && (
+          <div className="mt-20 pt-14 border-t border-slate-100">
+            <h2 className="font-display text-3xl font-bold text-[#0b5d46] mb-8">
+              O'xshash turlar
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              {relatedTours.map((rel) => (
+                <TourCard key={rel.id} tour={rel} onBook={onOpenBooking} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

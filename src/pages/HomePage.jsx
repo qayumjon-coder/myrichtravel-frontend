@@ -19,18 +19,21 @@ import { useLanguage } from "../context/LanguageContext";
 import { SafeImage } from "../components/SafeImage";
 import { TourCard } from "../components/TourCard";
 import { CustomSelect } from "../components/CustomSelect";
+import { TripToolsSection } from "../components/TripToolsSection";
 
 export function HomePage({ onOpenBooking }) {
   const { t, getLoc } = useLanguage();
   const navigate = useNavigate();
 
   const [destinations, setDestinations] = useState([]);
+  const [featuredTours, setFeaturedTours] = useState([]);
   const [uzTours, setUzTours] = useState([]);
   const [hotels, setHotels] = useState([]);
   const [gallery, setGallery] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [team, setTeam] = useState([]);
   const [partners, setPartners] = useState([]);
+  const [settings, setSettings] = useState(null);
 
   // Quick Trip Finder state
   const [searchDestId, setSearchDestId] = useState("");
@@ -40,20 +43,24 @@ export function HomePage({ onOpenBooking }) {
   useEffect(() => {
     Promise.allSettled([
       api.getDestinations(),
+      api.getTours({ isFeatured: true, limit: 6 }),
       api.getUzTours(6),
       api.getHotels(),
       api.getGallery(true),
       api.getTestimonials(),
       api.getTeam(),
       api.getPartners(),
-    ]).then(([d, u, h, g, ts, tm, p]) => {
+      api.getSettings(),
+    ]).then(([d, f, u, h, g, ts, tm, p, s]) => {
       if (d.status === "fulfilled") setDestinations(d.value.destinations || []);
+      if (f.status === "fulfilled") setFeaturedTours(f.value.tours || []);
       if (u.status === "fulfilled") setUzTours(u.value.tours || []);
       if (h.status === "fulfilled") setHotels(h.value.hotels || []);
       if (g.status === "fulfilled") setGallery((g.value.gallery || []).slice(0, 6));
       if (ts.status === "fulfilled") setTestimonials(ts.value.testimonials || []);
       if (tm.status === "fulfilled") setTeam(tm.value.team || []);
       if (p.status === "fulfilled") setPartners(p.value.partners || []);
+      if (s.status === "fulfilled") setSettings(s.value.settings || null);
     });
   }, []);
 
@@ -342,7 +349,12 @@ export function HomePage({ onOpenBooking }) {
           </div>
 
           <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-            {t.sections.stats.map((st, idx) => (
+            {[
+              { value: settings?.yearsExp || t.sections.stats[0].value, label: t.sections.stats[0].label },
+              { value: settings?.toursCount || t.sections.stats[1].value, label: t.sections.stats[1].label },
+              { value: settings?.clientsCount || t.sections.stats[2].value, label: t.sections.stats[2].label },
+              { value: settings?.partnersCount || t.sections.stats[3].value, label: t.sections.stats[3].label },
+            ].map((st, idx) => (
               <div
                 key={idx}
                 className="p-7 rounded-3xl bg-white/10 border border-white/15 backdrop-blur-sm hover:bg-white/15 transition-colors"
@@ -356,6 +368,37 @@ export function HomePage({ onOpenBooking }) {
           </div>
         </div>
       </section>
+
+      {/* FEATURED / HOT TOURS */}
+      {featuredTours.length > 0 && (
+        <section className="py-20 bg-[#f7f5f0] border-b border-[#0b5d46]/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-widest text-[#d4af37]">
+                  Best Sellers
+                </span>
+                <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#0b5d46] mt-2">
+                  {t.tours.foreign}
+                </h2>
+                <p className="mt-2 text-slate-600">{t.sections.destinationsSub}</p>
+              </div>
+              <Link
+                to="/tours"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#0b5d46]/25 text-sm font-semibold text-[#0b5d46] hover:bg-[#0b5d46] hover:text-white transition-all"
+              >
+                {t.sections.viewAll}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+              {featuredTours.map((tour) => (
+                <TourCard key={tour.id} tour={tour} onBook={onOpenBooking} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* UZBEKISTAN TOURS */}
       {uzTours.length > 0 && (
@@ -417,6 +460,11 @@ export function HomePage({ onOpenBooking }) {
           </div>
         </div>
       </section>
+
+      {/* INTERACTIVE CALCULATOR & VISA GUIDE */}
+      {destinations.length > 0 && (
+        <TripToolsSection destinations={destinations} onOpenBooking={onOpenBooking} />
+      )}
 
       {/* HOTELS */}
       {hotels.length > 0 && (
